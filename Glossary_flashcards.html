@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Глоссарий — карточки</title>
+<style>
+:root{
+  --bg:#f6f3ee; --surface:#fffdf9; --ink:#1f2328; --muted:#6b6f76; --line:#e4ded3;
+  --accent:#b4432b; --accent-ink:#ffffff; --back:#1f3a4d; --back-ink:#f6f3ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15171a; --surface:#1d2024; --ink:#ececec; --muted:#9a9ea5; --line:#2e3238;
+    --accent:#e0664a; --accent-ink:#1a0f0c; --back:#2b4a5f; --back-ink:#f3f1ec;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.app{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+h1{margin:0;font-size:1.05rem;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--line);border-radius:14px}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;gap:8px;justify-content:center;align-items:center}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.tab .n{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;color:var(--muted);font-size:.9rem;min-height:34px}
+.toolbar .right{display:flex;gap:8px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.85rem;padding:6px 12px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.stage{position:relative}
+.card{perspective:1200px;height:min(56vh,340px);min-height:260px;cursor:pointer;outline:none;border-radius:22px;-webkit-tap-highlight-color:transparent}
+.card:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+.inner{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.inner.flipped{transform:rotateY(180deg)}
+.inner.noanim{transition:none}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:56px 28px 28px;border:1px solid var(--line)}
+.front{background:var(--surface)}
+.back{background:var(--back);color:var(--back-ink);transform:rotateY(180deg);border-color:transparent}
+.word{font:600 clamp(2rem,8vw,3.2rem)/1.1 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
+.hint{margin:18px 0 0;color:var(--muted);font-size:.85rem}
+.def{white-space:pre-line;font-size:clamp(1.05rem,4vw,1.45rem);line-height:1.4;font-weight:500}
+.trans{margin-top:14px;font-size:clamp(1.1rem,4.2vw,1.5rem);line-height:1.35;font-weight:600;color:#ffd9ca}
+.posTag{margin-top:10px;color:var(--muted);font-size:.9rem;font-style:italic}
+.backword{margin-top:18px;font:italic .95rem Georgia,serif;opacity:.7}
+.flag{position:absolute;top:14px;right:14px;z-index:5;appearance:none;font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.flag[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:16px}
+.btn{appearance:none;font:inherit;font-weight:600;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.keys{margin:14px 0 0;text-align:center;color:var(--muted);font-size:.8rem}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.row b{font:600 1.1rem Georgia,serif}
+.row span{display:block;color:var(--muted);font-size:.9rem}
+.row .x{appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);width:34px;height:34px;border-radius:10px;cursor:pointer;font:inherit}
+.listActions{display:flex;gap:8px;margin-bottom:12px}
+.empty{text-align:center;color:var(--muted);padding:48px 16px;border:1px dashed var(--line);border-radius:18px}
+footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
+@media (prefers-reduced-motion: reduce){ .inner{transition:none} .bar i{transition:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Глоссарий · карточки</h1>
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tabAll" role="tab" aria-selected="true">Все слова <span class="n" id="allCount"></span></button>
+      <button class="tab" id="tabFav" role="tab" aria-selected="false">Не знаю <span class="n" id="favCount">0</span></button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <span id="progressText"></span>
+    <div class="right">
+      <button class="chip" id="shuffleBtn" aria-pressed="false">Перемешать</button>
+      <button class="chip" id="viewBtn" hidden>Списком</button>
+    </div>
+  </div>
+  <div class="bar" id="bar"><i id="barFill"></i></div>
+
+  <section id="cardsView">
+    <div class="stage">
+      <div class="card" id="card" tabindex="0" role="button">
+        <div class="inner" id="inner">
+          <div class="face front">
+            <div class="word" id="front"></div>
+            <div class="posTag" id="posTag"></div>
+            <p class="hint">Нажмите на карточку, чтобы увидеть определение</p>
+          </div>
+          <div class="face back">
+            <div class="def" id="backDef"></div>
+            <div class="trans" id="back"></div>
+            <div class="backword" id="backWord"></div>
+          </div>
+        </div>
+      </div>
+      <button class="flag" id="flag" type="button">☆ Не знаю</button>
+    </div>
+    <div class="nav">
+      <button class="btn" id="prev" type="button">← Назад</button>
+      <button class="btn primary" id="next" type="button">Дальше →</button>
+    </div>
+    <p class="keys">Пробел — перевернуть · ← → — листать · S — «Не знаю»</p>
+  </section>
+
+  <section id="listView" hidden>
+    <div class="listActions">
+      <button class="chip" id="copyBtn" type="button">Копировать список</button>
+      <button class="chip" id="clearBtn" type="button">Очистить</button>
+    </div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section id="emptyView" class="empty" hidden>
+    Список «Не знаю» пока пуст.<br>Во вкладке «Все слова» нажимайте «Не знаю» на карточках, и слова появятся здесь.
+  </section>
+
+  <footer><span id="footCount"></span> · список сохраняется в этом браузере</footer>
+</div>
+
+<script>
+(function () {
+  const WORDS = [["Rely on","полагаться на; опираться на","To need someone or something and trust them to help you.","phrasal verb"],["Achieve","достигать","To succeed in reaching a particular goal or result.","verb"],["Goal","цель","Something that you want to achieve in the future.","noun"],["Increase","увеличение; рост","A rise in the amount, number, or level of something.","noun"],["Significant","значительный","Large or important enough to have an effect or to be noticed.","adjective"],["Typical","типичный","Having the usual features of a particular type of person or thing.","adjective"],["Approach","подход","A way of dealing with something.","noun"],["Structure","структура","The way in which the parts of something are arranged and connected.","noun"],["Focus on","сосредотачиваться на; фокусироваться на","To give most of your attention to one particular thing.","phrasal verb"],["Complex","сложный","Difficult to understand because it has many parts.","adjective"],["Challenge","трудность; вызов","A difficulty posed to you that needs effort to deal with.","noun"],["Investigate","расследовать; выяснять; изучать","To look for the facts or the cause of something.","verb"],["Range","диапазон","A set of different things or values between a lower and an upper limit.","noun"],["Established","устоявшийся; признанный","Used for a long time and trusted.","adjective"],["Comparison","сравнение","The act of looking at things to see how they are similar or different.\n\nThe act of finding similarities and differences between two or more things.","noun"],["Conventional","традиционный; обычный","Following what is traditional or usual.","adjective"],["Simultaneously","одновременно","At the same time.","adverb"],["Solution","решение","An answer to a problem.","noun"],["Recognize","признавать","To accept something as true or important.","verb"],["Define","определять","To say exactly what something means.","verb"],["Indicate","указывать; показывать","To show that something exists or is true.","verb"],["Contain","содержать","To have something inside.","verb"],["Average","среднее значение","The usual or typical value; the result of adding numbers together and dividing by how many numbers there are.","noun"],["Account for","учитывать","To include or consider something when you think about a situation.","phrasal verb"],["Associate with","связывать с","To connect one thing with another.","phrasal verb"],["Sufficient","достаточный","As much as is needed; enough.","adjective"],["Distribution","распределение","The way that something is spread out over an area or a group; in maths, how often different values happen.","noun"],["Randomly","случайным образом","By chance, with no plan.","adverb"],["Sample","выборка","A small amount or number of something that shows what the whole is like.","noun"],["Category","категория","A group of people or things with similar features.","noun"],["Total","общий","Including everything; complete.","adjective"],["Evaluation","оценка","The process of judging how good, useful, or successful something is.","noun"],["Ratio","отношение","How many times bigger one amount is than another.","noun"],["Assign","распределять; назначать","To give someone or something a particular job, place, or value.","verb"],["Estimate","оценка","A guess about the size, value, or amount of something.","noun"],["Provide","предоставлять","To give or supply something that someone needs.","verb"],["Assumption","предположение","Something you think is true, but have not checked.","noun"],["Effect","эффект; влияние","A change that is caused by something.","noun"],["Obtain","получать","To get something.","verb"],["Initial","начальный","Happening at the beginning.","adjective"],["Maximum","максимум","The largest amount or number that is possible.","noun"],["Minimal","минимальный","The smallest possible; very small.","adjective"],["Target","цель; целевая величина","A result or aim that you are trying to reach.","noun"],["Objective","цель","Something that you plan to achieve.","noun"],["Illustrate","иллюстрировать; показывать","To explain or show something by using pictures or examples.","verb"],["Calculate","вычислять","To find out a number or an amount by using mathematics.","verb"],["Feature","признак; особенность","An important or typical attribute of something.","noun"],["Technique","техника; метод","A particular way of doing something.","noun"],["Sequence","последовательность","A series of things that come one after another.","noun"],["Layer","слой","A level of something that lies on or under another level.","noun"]];
+  const KEY = 'glossary-flashcards-v1';
+  const $ = (id) => document.getElementById(id);
+
+  let fav = new Set();
+  let lastId = 0;
+  let shuffle = false;
+  let mode = 'all';      // 'all' | 'fav'
+  let view = 'cards';    // 'cards' | 'list' (list only in fav mode)
+  let deck = [];
+  let pos = 0;
+
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s) {
+      if (Array.isArray(s.fav)) s.fav.forEach((i) => { if (Number.isInteger(i) && i >= 0 && i < WORDS.length) fav.add(i); });
+      if (Number.isInteger(s.lastId) && s.lastId >= 0 && s.lastId < WORDS.length) lastId = s.lastId;
+    }
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ fav: Array.from(fav), lastId: lastId })); } catch (e) {}
+  }
+
+  function buildDeck(keepId) {
+    let ids = mode === 'all' ? WORDS.map((_, i) => i) : Array.from(fav).sort((a, b) => a - b);
+    if (shuffle) {
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+      }
+      if (keepId != null) {
+        const k = ids.indexOf(keepId);
+        if (k > 0) { ids.splice(k, 1); ids.unshift(keepId); }
+      }
+    }
+    deck = ids;
+    const k = keepId == null ? -1 : deck.indexOf(keepId);
+    pos = k >= 0 ? k : 0;
+  }
+
+  function updateCounts() {
+    $('allCount').textContent = WORDS.length;
+    $('favCount').textContent = fav.size;
+    $('footCount').textContent = WORDS.length + ' слов';
+  }
+
+  function refreshFlag() {
+    const id = deck[pos];
+    const f = $('flag');
+    if (mode === 'fav') {
+      f.removeAttribute('aria-pressed');
+      f.textContent = '✓ Уже знаю';
+      f.title = 'Убрать слово из списка «Не знаю»';
+    } else {
+      const on = fav.has(id);
+      f.setAttribute('aria-pressed', String(on));
+      f.textContent = on ? '★ В списке' : '☆ Не знаю';
+      f.title = on ? 'Нажмите, чтобы убрать из списка «Не знаю»' : 'Добавить в список «Не знаю»';
+    }
+  }
+
+  function renderList() {
+    const ul = $('list');
+    ul.textContent = '';
+    const ids = Array.from(fav).sort((a, b) => a - b);
+    if (!ids.length) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = 'Список пуст.';
+      ul.appendChild(li);
+      return;
+    }
+    ids.forEach((id) => {
+      const li = document.createElement('li');
+      li.className = 'row';
+      const box = document.createElement('div');
+      const b = document.createElement('b');
+      b.textContent = WORDS[id][0];
+      const s = document.createElement('span');
+      s.textContent = '(' + WORDS[id][1] + ') ' + WORDS[id][2];
+      box.appendChild(b);
+      box.appendChild(s);
+      const x = document.createElement('button');
+      x.className = 'x';
+      x.type = 'button';
+      x.textContent = '✕';
+      x.title = 'Убрать из списка';
+      x.setAttribute('aria-label', 'Убрать из списка: ' + WORDS[id][0]);
+      x.addEventListener('click', () => {
+        fav.delete(id);
+        save();
+        deck = deck.filter((d) => d !== id);
+        if (pos >= deck.length) pos = 0;
+        render();
+      });
+      li.appendChild(box);
+      li.appendChild(x);
+      ul.appendChild(li);
+    });
+  }
+
+  function render() {
+    const inFav = mode === 'fav';
+    updateCounts();
+    $('tabAll').setAttribute('aria-selected', String(!inFav));
+    $('tabFav').setAttribute('aria-selected', String(inFav));
+    $('shuffleBtn').setAttribute('aria-pressed', String(shuffle));
+    $('viewBtn').hidden = !inFav;
+    $('viewBtn').textContent = view === 'list' ? 'Карточки' : 'Списком';
+
+    const showList = inFav && view === 'list';
+    const empty = !showList && deck.length === 0;
+    $('listView').hidden = !showList;
+    $('emptyView').hidden = !empty;
+    $('cardsView').hidden = showList || empty;
+    $('bar').hidden = showList || empty;
+    $('shuffleBtn').hidden = showList;
+
+    if (showList) {
+      $('progressText').textContent = 'В списке: ' + fav.size;
+      renderList();
+      return;
+    }
+    if (empty) {
+      $('progressText').textContent = '';
+      return;
+    }
+
+    const id = deck[pos];
+    const w = WORDS[id];
+    const inner = $('inner');
+    inner.classList.add('noanim');
+    inner.classList.remove('flipped');
+    $('front').textContent = w[0];
+    $('posTag').textContent = w[3];
+    $('backWord').textContent = w[0];
+    $('backDef').textContent = w[2];
+    $('back').textContent = '(' + w[1] + ')';
+    void inner.offsetWidth;
+    inner.classList.remove('noanim');
+    $('card').setAttribute('aria-label', 'Слово ' + w[0] + '. Нажмите, чтобы перевернуть');
+    refreshFlag();
+    $('progressText').textContent = (pos + 1) + ' / ' + deck.length;
+    $('barFill').style.width = ((pos + 1) / deck.length * 100) + '%';
+    if (mode === 'all') { lastId = id; save(); }
+  }
+
+  const card = $('card');
+  function flip() { $('inner').classList.toggle('flipped'); }
+  function go(d) {
+    if (!deck.length) return;
+    pos = (pos + d + deck.length) % deck.length;
+    render();
+    card.focus({ preventScroll: true });
+  }
+  function toggleFav() {
+    if (!deck.length) return;
+    const id = deck[pos];
+    if (fav.has(id)) {
+      fav.delete(id);
+      if (mode === 'fav') {
+        deck.splice(pos, 1);
+        if (pos >= deck.length) pos = 0;
+        save();
+        render();
+        return;
+      }
+    } else {
+      fav.add(id);
+    }
+    save();
+    updateCounts();
+    refreshFlag();
+  }
+
+  card.addEventListener('click', flip);
+  $('next').addEventListener('click', () => go(1));
+  $('prev').addEventListener('click', () => go(-1));
+  $('flag').addEventListener('click', () => { toggleFav(); card.focus({ preventScroll: true }); });
+
+  $('tabAll').addEventListener('click', () => {
+    if (mode === 'all') return;
+    mode = 'all'; view = 'cards';
+    buildDeck(lastId);
+    render();
+  });
+  $('tabFav').addEventListener('click', () => {
+    if (mode === 'fav') return;
+    mode = 'fav'; view = 'cards';
+    buildDeck(null);
+    render();
+  });
+  $('shuffleBtn').addEventListener('click', () => {
+    shuffle = !shuffle;
+    buildDeck(deck.length ? deck[pos] : null);
+    render();
+  });
+  $('viewBtn').addEventListener('click', () => {
+    view = view === 'list' ? 'cards' : 'list';
+    render();
+  });
+  $('clearBtn').addEventListener('click', () => {
+    if (!fav.size) return;
+    if (confirm('Очистить весь список «Не знаю»?')) {
+      fav.clear(); deck = []; pos = 0; save(); render();
+    }
+  });
+  $('copyBtn').addEventListener('click', () => {
+    const text = Array.from(fav).sort((a, b) => a - b).map((i) => WORDS[i][0] + ' (' + WORDS[i][1] + ') — ' + WORDS[i][2]).join('\n');
+    const done = () => {
+      const b = $('copyBtn'); const old = b.textContent;
+      b.textContent = 'Скопировано'; setTimeout(() => { b.textContent = old; }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => {});
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (mode === 'fav' && view === 'list') return;
+    if (!deck.length) return;
+    const onBtn = e.target && e.target.tagName === 'BUTTON';
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (onBtn) return;
+      e.preventDefault(); flip();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault(); go(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault(); go(-1);
+    } else if (e.code === 'KeyS') {
+      e.preventDefault(); toggleFav();
+    }
+  });
+
+  buildDeck(lastId);
+  render();
+})();
+</script>
+</body>
+</html>
